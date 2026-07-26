@@ -27,7 +27,8 @@ public class PartVectorInitializer {
     @EventListener(ApplicationReadyEvent.class)
     public void initializePartVectors() {
         /* 이미 연산이 수행 되었다면? => 진행 x */
-        if (partVectorQuery.countAll() > 0) {
+        if (partVectorQuery.countAll() > 0
+                && partVectorQuery.countInvalidVectors() == 0) {
             return;
         }
 

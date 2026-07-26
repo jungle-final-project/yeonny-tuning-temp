@@ -79,6 +79,39 @@ public final class AiChatUtil {
         );
     }
 
+    /* 부품을 객체 형태로 감싸서 반환하는 함수 */
+    public static List<AiChatResponseDto.PartRecommendation> toPartRecommendations(
+            List<Map<String, Object>> matchedParts
+    ) {
+        return matchedParts.stream()
+                .map(part -> {
+                    Map<String, Object> responseAttributes =
+                            new LinkedHashMap<>(
+                                    objectMap(part.get("attributes"))
+                            );
+
+                    responseAttributes.put(
+                            "vectorValues",
+                            objectMap(part.get("vector_values"))
+                    );
+
+                    responseAttributes.put(
+                            "matchScore",
+                            part.get("match_score")
+                    );
+
+                    return new AiChatResponseDto.PartRecommendation(
+                            text(part.get("id")),
+                            text(part.get("category")),
+                            text(part.get("name")),
+                            text(part.get("manufacturer")),
+                            ((Number) part.get("price")).intValue(),
+                            responseAttributes
+                    );
+                })
+                .toList();
+    }
+
 
     public static Map<String, Object> objectMap(Object value) {
         if (value instanceof Map<?, ?> map) {

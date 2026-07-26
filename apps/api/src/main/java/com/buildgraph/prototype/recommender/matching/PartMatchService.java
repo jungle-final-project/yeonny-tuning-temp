@@ -5,128 +5,176 @@ import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 
+import lombok.RequiredArgsConstructor;
+
 
 @Service
+@RequiredArgsConstructor
 public class PartMatchService {
 
     private final PartMatchQuery partMatchQuery;
     private final PartMatchGreedyBuilder partMatchGreedyBuilder;
-
-    public PartMatchService(PartMatchQuery partMatchQuery, PartMatchGreedyBuilder partMatchGreedyBuilder) {
-        this.partMatchQuery = partMatchQuery;
-        this.partMatchGreedyBuilder = partMatchGreedyBuilder;
-    }
+    private final PartMatchUserVector partMatchUserPrefVector;
 
     /* Ai Agent로부터 호출되는 "풀 견적" 함수 */
     public List<Map<String, Object>> matchFullBuild(
-        Map<String, Object> preferences
-    ){
-        /* 순서는 다음과 같다:
-           1. 사용자의 선호도 파싱하기
-           2. 전체 부품 백터 가져오기
-           3. 전체 부품의 선호도 기반 내적 계산
-           4. greedy 기반 부품 선택 */
-        double[] preferenceVector = parsePreferences(preferences);
-        List<Map<String, Object>> partVectors = partMatchQuery.findAllPartVectors();
-        List<Map<String, Object>> scoredParts = scoreAllParts(partVectors, preferenceVector);
+            int budget,
+            List<Map<String, Object>> constraints,
+            List<Map<String, Object>> preferences
+    ) {
+        /* 1. 품목별 사용자 벡터 생성
+           2. 전체 부품 벡터 조회(제약조건으로 필터링)
+           3. 부품 벡터와 내적 계산 */
+        Map<String, Map<String, Double>> userVectors = partMatchUserPrefVector.buildUserVectors(preferences);
+        List<Map<String, Object>> partVectors = partMatchQuery.findAllPartVectors(constraints);
+        List<Map<String, Object>> scoredParts = scoreAllParts(partVectors, userVectors);
 
-        int budget = ((Number) preferences.get("budget")).intValue();
-
-        return partMatchGreedyBuilder.greedyBuildOrchestrator(scoredParts, budget);
+        /* 조합 생성 및 검증 */
+        return partMatchGreedyBuilder.greedyBuildOrchestrator(
+                scoredParts,
+                budget
+        );
     }
 
-    /* 단일 카테고리 부품 추천.. 순서는 다음과 같다:
-        1. 사용자 선호 벡터 파싱
-        2. 특정 품목 벡터 가져오기
-        3. 내적 점수 계산
-        4. 반환 */
+    /* 단일 카테고리 부품 추천 */
     public List<Map<String, Object>> matchParts(
-            String category, Map<String, Object> preferences, int limit
-        ) {
-        double[] preferenceVector = parsePreferences(preferences);
-        int budget = ((Number) preferences.get("budget")).intValue();
-        List<Map<String, Object>> partVectors =
-                partMatchQuery.findPartVectorsByCategory(category, budget);
-        List<Map<String, Object>> scoredParts = scoreAllParts(partVectors, preferenceVector);
-
+            String category,
+            Map<String, Object> requiredConstraint,
+            List<Map<String, Object>> preferences,
+            int limit
+    ) {
+        /* 순서는 풀 견적 생성과 유사하다:
+           사용자 백터 생성 => 제약조건 기준 부품(백터) 조회 => 내적 연산 */
+        Map<String, Double> userVector = partMatchUserPrefVector.buildUserVector(
+                category,
+                preferences
+        );
+        List<Map<String, Object>> partVectors = partMatchQuery.findPartVectorsByCategory(
+                category,
+                requiredConstraint
+        );
         /* 내적 점수가 높은 부품 반환 */
+        List<Map<String, Object>> scoredParts = scoreParts(
+                partVectors,
+                userVector
+        );
+
         return scoredParts.stream()
-            .sorted(
-                Comparator.comparingDouble(
-                    (Map<String, Object> part) ->
-                        ((Number) part.get("match_score"))
-                                .doubleValue()
-                ).reversed()
-            )
-            .limit(limit)
-            .toList();
+                .sorted(
+                        Comparator.comparingDouble(
+                                (Map<String, Object> part) ->
+                                        ((Number) part.get("match_score")).doubleValue()
+                        ).reversed()
+                )
+                .limit(limit)
+                .toList();
     }
 
     /* 기존 견적에서 특정 부품 교체 => 검증하기 수행 */
     public Map<String, Object> matchReplacement(
             String category,
             List<Map<String, Object>> currentItems,
-            Map<String, Object> preferences,
+            Map<String, Object> requiredConstraint,
+            List<Map<String, Object>> preferences,
             int budget
     ) {
-        /* 벡터 기준 내림차순 정렬된 후보군들: greedy */
-        List<Map<String, Object>> candidates =
-                matchParts(category, preferences, 20);
+        /* 사용자 백터와 부품(제약조건을 통과한) 백터를 구한다 */
+        Map<String, Double> userVector = partMatchUserPrefVector.buildUserVector(
+                                                    category,
+                                                    preferences
+                                            );
+        List<Map<String, Object>> partVectors = partMatchQuery.findPartVectorsByCategory(
+                                                            category,
+                                                            requiredConstraint
+                                                    );
+        /* 내적 계산 구하기: 동시에 산출 점수 기준 내림차순 수행 */
+        List<Map<String, Object>> scoredParts = scoreParts(
+                partVectors,
+                userVector
+        ).stream()
+            .sorted(Comparator.comparingDouble(
+                    (Map<String, Object> part) ->
+                            ((Number) part.get("match_score")).doubleValue()
+            ).reversed())
+            .limit(20)
+            .toList();
 
         /* 이를 순차적으로 검증 수행 => 통과 발생 시: 즉시 반환 */
         return partMatchGreedyBuilder.selectReplacement(
                 category,
                 currentItems,
-                candidates,
+                scoredParts,
                 budget
         );
-    }    
-
-    /* ==== 여기서 부터 보조 함수 ==== */
-    /* 성능·가성비 선호도 파싱 */
-    private double[] parsePreferences(
-            Map<String, Object> preferences
-    ) {
-        return new double[]{
-                ((Number) preferences.get("performance")).doubleValue(),
-                ((Number) preferences.get("value")).doubleValue()
-        };
     }
 
+
+    /* ==== 여기서 부터 보조 함수 ==== */
     /* 모든 부품의 내적 점수 계산 */
     private List<Map<String, Object>> scoreAllParts(
             List<Map<String, Object>> partVectors,
-            double[] preferenceVector
+            Map<String, Map<String, Double>> userVectors
     ) {
-        /* 내적된 점수를 저장할 객체
-           객체 형태는 다음과 같다:
-            {
-                "part_id": 15L,
-                "id": "부품-public-id",
-                "category": "GPU",
-                "performance_score": 0.85,
-                "value_score": 0.72,
-                "match_score": 0.81
-            } */
+        /* 내적 계산 완료시 넣을 빈 객체
+           품목별로 분류를 진행한 부품들 */
+        List<Map<String, Object>> scoredParts = new ArrayList<>();
+        Map<String, List<Map<String, Object>>> partsByCategory =
+                partVectors.stream()
+                        .collect(Collectors.groupingBy(
+                                part -> String.valueOf(part.get("category"))
+                        ));
+
+
+        /* 최대 8개 품목의 사용자 백터,
+           부품 백터(list)을 내적하여 순서대로 정렬하여 제공한다 */
+        for (Map.Entry<String, List<Map<String, Object>>> entry : partsByCategory.entrySet()) {
+            String category = entry.getKey();
+            Map<String, Double> userVector =
+                    userVectors.get(category);
+
+            scoredParts.addAll(
+                    scoreParts(entry.getValue(), userVector)
+            );
+        }
+
+        return scoredParts;
+    }
+
+    /* 실제 내적 계산을 수행하는 함수 */
+    private List<Map<String, Object>> scoreParts(
+            List<Map<String, Object>> partVectors,
+            Map<String, Double> userVector
+    ) {
         List<Map<String, Object>> scoredParts = new ArrayList<>();
 
-        /* 각 파트를 순회하면서 내적 점수를 구한다 */
         for (Map<String, Object> part : partVectors) {
-            /* 각 부품의 점수를 가져온다 */
-            double performanceScore = ((Number) part.get("performance_score")).doubleValue();
-            double valueScore = ((Number) part.get("value_score")).doubleValue();
+            Map<?, ?> partVector = (Map<?, ?>) part.get("vector_values");
+            double matchScore = 0.0;
 
-            /* 내적 점수 구하는 식 */
-            double matchScore =
-                    preferenceVector[0] * performanceScore
-                    + preferenceVector[1] * valueScore;
+            /* 부품별 내적 계산을 수행한다 */
+            for (Map.Entry<String, Double> entry : userVector.entrySet()) {
+                Object partScoreValue = partVector.get(entry.getKey());
+
+                if (!(partScoreValue instanceof Number partScore)) {
+                    throw new IllegalStateException(
+                            "부품 벡터 차원이 없습니다: category="
+                                    + part.get("category")
+                                    + ", partId="
+                                    + part.get("part_id")
+                                    + ", dimension="
+                                    + entry.getKey()
+                    );
+                }
+
+                matchScore += entry.getValue() * partScore.doubleValue();
+            }
 
             Map<String, Object> scoredPart = new LinkedHashMap<>(part);
 
-            /* 내적 점수 Map형태로 넣고, 이를 List로 add 한다 */
             scoredPart.put("match_score", matchScore);
             scoredParts.add(scoredPart);
         }

@@ -2,34 +2,44 @@ package com.buildgraph.prototype.recommender.partvector;
 
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
+import com.buildgraph.prototype.common.DbValueMapper;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
 
 @Repository
 public class PartVectorQuery {
 
     private final JdbcTemplate jdbcTemplate;
+    private final ObjectMapper objectMapper;
 
-    public PartVectorQuery(JdbcTemplate jdbcTemplate) {
+    public PartVectorQuery(
+            JdbcTemplate jdbcTemplate,
+            ObjectMapper objectMapper
+    ) {
         this.jdbcTemplate = jdbcTemplate;
+        this.objectMapper = objectMapper;
     }
 
     /* 조회되어 반환되는 객체 상태:
-       하나의 Map 기준으로, 부품과 이와 연계된 속성(벤치마크) 4개 가져옴
-       */
+       하나의 Map 기준으로, 부품과 이와 연계된 속성(벤치마크) 4개 가져옴 */
     public List<Map<String, Object>> findAllVectorSources() {
         return jdbcTemplate.queryForList("""
                 SELECT
                     p.id AS part_id,
                     p.category,
                     p.price,
+                    p.attributes,
                     benchmark.score AS benchmark_score
                 FROM parts p
-                JOIN LATERAL (
+                LEFT JOIN LATERAL (
                     SELECT bs.score
                     FROM benchmark_summaries bs
                     WHERE bs.part_id = p.id
@@ -40,14 +50,31 @@ public class PartVectorQuery {
                 ) benchmark ON true
                 WHERE p.status = 'ACTIVE'
                     AND p.deleted_at IS NULL
-                    /* toolReady와 무관하게 실제 GPU 부품이 아닌 액세서리는 추천에서 제외한다 */
                     AND (
                         p.category <> 'GPU'
-                        OR p.name !~* '(GPU 없음|피규어|장식|모형|워터[[:space:]]*블럭|워터[[:space:]]*블록|WATER[[:space:]]*BLOCK|WATERBLOCK|백플레이트|브라켓)'
+                        OR p.name !~*
+                            '(GPU 없음|피규어|장식|모형|워터[[:space:]]*블럭|워터[[:space:]]*블록|WATER[[:space:]]*BLOCK|WATERBLOCK|백플레이트|브라켓)'
                     )
                     AND p.price > 0
                 ORDER BY p.category, p.id
-                """);
+                """)
+                .stream()
+                .map(row -> {
+                    Map<String, Object> part =
+                            new LinkedHashMap<>(row);
+
+                    part.put(
+                            "attributes",
+                            DbValueMapper.json(
+                                    row,
+                                    "attributes",
+                                    Map.of()
+                            )
+                    );
+
+                    return part;
+                })
+                .toList();
     }
 
     /* 전체 재계산 전에 기존 벡터를 제거하여 제외된 상품의 오래된 벡터가 남지 않게 한다 */
@@ -65,6 +92,19 @@ public class PartVectorQuery {
         return count == null ? 0 : count;
     }
 
+    public int countInvalidVectors() {
+        Integer count = jdbcTemplate.queryForObject("""
+                SELECT COUNT(*)
+                FROM part_vectors
+                WHERE vector_values IS NULL
+                    OR vector_values = '{}'::jsonb
+                """,
+                Integer.class
+        );
+
+        return count == null ? 0 : count;
+    }
+
     /* Bach 저장을 수행하는 함수 */
     public int saveAll(List<Map<String, Object>> vectors) {
         if (vectors == null || vectors.isEmpty()) {
@@ -74,15 +114,15 @@ public class PartVectorQuery {
         jdbcTemplate.batchUpdate("""
                 INSERT INTO part_vectors (
                     part_id,
-                    performance_score,
-                    value_score,
+                    vector_values,
+                    schema_version,
                     calculated_at
                 )
-                VALUES (?, ?, ?, now())
+                VALUES (?, ?::jsonb, 'V2_CATEGORY_ND', now())
                 ON CONFLICT (part_id)
                 DO UPDATE SET
-                    performance_score = EXCLUDED.performance_score,
-                    value_score = EXCLUDED.value_score,
+                    vector_values = EXCLUDED.vector_values,
+                    schema_version = EXCLUDED.schema_version,
                     calculated_at = now()
                 """,
                 vectors,
@@ -103,14 +143,17 @@ public class PartVectorQuery {
                 ((Number) vector.get("part_id")).longValue()
         );
 
-        preparedStatement.setDouble(
-                2,
-                ((Number) vector.get("performance_score")).doubleValue()
-        );
+        Map<String, Object> vectorValues = new LinkedHashMap<>(vector);
+        vectorValues.remove("part_id");
+        vectorValues.remove("category");
 
-        preparedStatement.setDouble(
-                3,
-                ((Number) vector.get("value_score")).doubleValue()
-        );
+        try {
+            preparedStatement.setString(
+                    2,
+                    objectMapper.writeValueAsString(vectorValues)
+            );
+        } catch (JsonProcessingException error) {
+            throw new SQLException("부품 벡터 JSON 변환 실패", error);
+        }
     }
 }

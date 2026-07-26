@@ -1236,7 +1236,7 @@ QuoteAgent feature flag가 활성화된 Build Chat의 사용자별 대화 문맥
 
 ### part_vectors
 
-content-based recommender가 사용하는 부품별 정규화 점수를 저장한다. `part_id -> parts.id`가 PK/FK이며 현재 초기 벡터는 `performance_score`, `value_score` 두 축이다. `POST /api/admin/part-vectors/recalculate`가 ACTIVE 부품의 최신 benchmark와 가격을 카테고리 안에서 정규화해 전체를 다시 계산한다.
+content-based recommender가 사용하는 부품별 정규화 점수를 저장한다. `part_id -> parts.id`가 PK/FK다. 기존 `performance_score`, `value_score`는 이전 2차원 벡터 호환용 nullable 컬럼으로 유지하고, 품목별 N차원 벡터는 `vector_values JSONB`에 저장하며 `schema_version`으로 계산 규격을 구분한다. `POST /api/admin/part-vectors/recalculate`가 ACTIVE 부품의 최신 benchmark, 가격, 품목별 속성을 기준으로 벡터를 정규화해 전체를 다시 계산한다.
 
 ### build_chat_semantic_cache
 

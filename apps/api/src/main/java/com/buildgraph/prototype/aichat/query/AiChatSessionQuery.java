@@ -63,8 +63,8 @@ public class AiChatSessionQuery {
     ) {
         requireUser(userInternalId);
         try {
-            Map<String, Object> updatedContext = new LinkedHashMap<>();
             Map<String, Object> oldContext = getOldContext(userInternalId);
+            Map<String, Object> updatedContext = new LinkedHashMap<>(oldContext);
             Set<String> usageTags = new LinkedHashSet<>();
 
             Object oldBudget = oldContext.get("budget");
@@ -74,6 +74,22 @@ public class AiChatSessionQuery {
             usageTags.addAll(stringList(oldContext.get("usageTags")));
             usageTags.addAll(stringList(newContext.get("usageTags")));
             updatedContext.put("usageTags", List.copyOf(usageTags));
+
+            updatedContext.put(
+                    "constraints",
+                    mergeConstraints(
+                            objectMaps(oldContext.get("constraints")),
+                            objectMaps(newContext.get("constraints"))
+                    )
+            );
+
+            updatedContext.put(
+                    "preferences",
+                    mergePreferences(
+                            objectMaps(oldContext.get("preferences")),
+                            objectMaps(newContext.get("preferences"))
+                    )
+            );
 
             String jsonContext = objectMapper.writeValueAsString(updatedContext);
             int updated = jdbcTemplate.update("""
@@ -164,5 +180,94 @@ public class AiChatSessionQuery {
                 .map(item -> Objects.toString(item, ""))
                 .filter(item -> !item.isBlank())
                 .toList();
+    }
+
+    private List<Map<String, Object>> mergeConstraints(
+            List<Map<String, Object>> oldConstraints,
+            List<Map<String, Object>> newConstraints
+    ) {
+        Map<String, Map<String, Object>> mergedByCategory = new LinkedHashMap<>();
+
+        for (Map<String, Object> constraint : oldConstraints) {
+            String category = text(constraint.get("category"));
+            if (!category.isBlank()) {
+                mergedByCategory.put(category, new LinkedHashMap<>(constraint));
+            }
+        }
+
+        for (Map<String, Object> constraint : newConstraints) {
+            String category = text(constraint.get("category"));
+            if (category.isBlank()) {
+                continue;
+            }
+
+            Map<String, Object> merged = new LinkedHashMap<>(
+                    mergedByCategory.getOrDefault(category, Map.of())
+            );
+            merged.put("category", category);
+            constraint.forEach((key, value) -> {
+                if (value != null) {
+                    merged.put(key, value);
+                }
+            });
+            mergedByCategory.put(category, merged);
+        }
+
+        return List.copyOf(mergedByCategory.values());
+    }
+
+    private List<Map<String, Object>> mergePreferences(
+            List<Map<String, Object>> oldPreferences,
+            List<Map<String, Object>> newPreferences
+    ) {
+        Map<String, Map<String, Object>> mergedByTrait = new LinkedHashMap<>();
+
+        for (Map<String, Object> preference : oldPreferences) {
+            String trait = text(preference.get("trait"));
+            if (!trait.isBlank()) {
+                mergedByTrait.put(trait, new LinkedHashMap<>(preference));
+            }
+        }
+
+        for (Map<String, Object> preference : newPreferences) {
+            String trait = text(preference.get("trait"));
+            if (trait.isBlank()) {
+                continue;
+            }
+
+            Map<String, Object> existing = mergedByTrait.get(trait);
+            String existingSource = existing == null ? "" : text(existing.get("source"));
+            String newSource = text(preference.get("source"));
+
+            if ("EXPLICIT".equals(existingSource) && "INFERRED".equals(newSource)) {
+                continue;
+            }
+
+            mergedByTrait.put(trait, new LinkedHashMap<>(preference));
+        }
+
+        return List.copyOf(mergedByTrait.values());
+    }
+
+    private List<Map<String, Object>> objectMaps(Object value) {
+        if (!(value instanceof List<?> values)) {
+            return List.of();
+        }
+
+        return values.stream()
+                .filter(Map.class::isInstance)
+                .map(item -> {
+                    Map<?, ?> source = (Map<?, ?>) item;
+                    Map<String, Object> result = new LinkedHashMap<>();
+                    source.forEach((key, itemValue) ->
+                            result.put(Objects.toString(key, ""), itemValue)
+                    );
+                    return result;
+                })
+                .toList();
+    }
+
+    private String text(Object value) {
+        return value == null ? "" : Objects.toString(value, "").trim();
     }
 }

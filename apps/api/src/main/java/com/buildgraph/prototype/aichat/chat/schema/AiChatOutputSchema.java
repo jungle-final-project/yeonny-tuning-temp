@@ -35,13 +35,11 @@ public final class AiChatOutputSchema {
                 "additionalProperties", false,
                 "properties", MockData.map(
                         "type", actionTypeSchema(),
-                        "selectedCategory", categorySchema(),
-                        "ragQuery", ragQuerySchema()
+                        "selectedCategory", categorySchema()
                 ),
                 "required", List.of(
                         "type",
-                        "selectedCategory",
-                        "ragQuery"
+                        "selectedCategory"
                 )
         );
     }
@@ -68,23 +66,74 @@ public final class AiChatOutputSchema {
         );
     }
 
-    private static Map<String, Object> ragQuerySchema() {
+    private static Map<String, Object> constraintsSchema() {
         return MockData.map(
-                "type", "object",
-                "additionalProperties", false,
-                "properties", MockData.map(
-                        "performance", scoreSchema(),
-                        "value", scoreSchema()
-                ),
-                "required", List.of("performance", "value")
+                "type", "array",
+                "items", MockData.map(
+                        "type", "object",
+                        "additionalProperties", false,
+                        "properties", MockData.map(
+                                "category", categorySchema(),
+                                "manufacturer", MockData.map(
+                                        "type", List.of("string", "null")
+                                ),
+                                "maxPrice", MockData.map(
+                                        "type", List.of("integer", "null")
+                                )
+                        ),
+                        "required", List.of(
+                                "category",
+                                "manufacturer",
+                                "maxPrice"
+                        )
+                )
         );
     }
 
-    private static Map<String, Object> scoreSchema() {
+    private static Map<String, Object> preferencesSchema() {
         return MockData.map(
-                "type", "number",
-                "minimum", 0,
-                "maximum", 1
+                "type", "array",
+                "items", MockData.map(
+                        "type", "object",
+                        "additionalProperties", false,
+                        "properties", MockData.map(
+                                "trait", MockData.map(
+                                        "type", "string",
+                                        "enum", List.of(
+                                                "PERFORMANCE",
+                                                "PARALLELISM",
+                                                "POWER_EFFICIENCY",
+                                                "VALUE",
+                                                "CAPACITY",
+                                                "SPEED",
+                                                "EXPANSION",
+                                                "VRAM",
+                                                "COOLING",
+                                                "SPACE_EFFICIENCY"
+                                        )
+                                ),
+                                "importance", MockData.map(
+                                        "type", "string",
+                                        "enum", List.of(
+                                                "HIGH",
+                                                "MEDIUM",
+                                                "LOW"
+                                        )
+                                ),
+                                "source", MockData.map(
+                                        "type", "string",
+                                        "enum", List.of(
+                                                "EXPLICIT",
+                                                "INFERRED"
+                                        )
+                                )
+                        ),
+                        "required", List.of(
+                                "trait",
+                                "importance",
+                                "source"
+                        )
+                )
         );
     }
 
@@ -99,9 +148,16 @@ public final class AiChatOutputSchema {
                         "usageTags", MockData.map(
                                 "type", "array",
                                 "items", MockData.map("type", "string")
-                        )
+                        ),
+                        "constraints", constraintsSchema(),
+                        "preferences", preferencesSchema()
                 ),
-                "required", List.of("budget", "usageTags")
+                "required", List.of(
+                        "budget",
+                        "usageTags",
+                        "constraints",
+                        "preferences"
+                )
         );
     }
 }
