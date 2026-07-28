@@ -1,6 +1,6 @@
 package com.buildgraph.prototype.part.manufacturer;
 
-import com.buildgraph.prototype.agent.OpenAiResponsesClient;
+import com.buildgraph.prototype.agent.llm.OpenAiResponsesClient;
 import com.buildgraph.prototype.common.MockData;
 import com.buildgraph.prototype.part.price.NaverShoppingOfferService;
 import com.buildgraph.prototype.user.CurrentUserService;

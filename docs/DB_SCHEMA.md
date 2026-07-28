@@ -1232,7 +1232,7 @@ Embedding 정책:
 
 ### ai_chat_sessions / ai_chat_messages
 
-QuoteAgent feature flag가 활성화된 Build Chat의 사용자별 대화 문맥을 서버에 저장한다. 현재 구현은 로그인 `user_id`의 최신 행 하나를 현재 대화로 사용하며 프론트에 `session_id`를 노출하거나 다시 받지 않는다. `context`에는 현재 `budget`, 누적 `usageTags` 등 QuoteAgent가 구조화한 문맥만 저장한다. `POST /api/ai/build-chat/session/reset`은 새 행이나 상태 컬럼을 만들지 않고 해당 사용자의 현재 `context`를 `{}`로 초기화한다. `ai_chat_messages`는 같은 session UUID에 연결되는 선택적 턴 저장 테이블이다.
+QuoteAgent feature flag가 활성화된 Build Chat의 사용자별 대화 문맥을 서버에 저장한다. 현재 구현은 로그인 `user_id`의 최신 행 하나를 현재 대화로 사용하며 프론트에 `session_id`를 노출하거나 다시 받지 않는다. `context`에는 현재 `budget`, 누적 `usageTags` 등 QuoteAgent가 구조화한 문맥만 저장한다. `POST /api/ai/build-chat/session/reset`은 이전 대화 행을 유지하고 빈 `context`의 새 세션 행을 생성한다. 저장된 견적은 대화 세션과 별도로 유지하며, 명시적인 견적 수정 의도가 선택된 이후에 조회한다. `ai_chat_messages`는 같은 session UUID에 연결되는 선택적 턴 저장 테이블이다.
 
 ### part_vectors
 

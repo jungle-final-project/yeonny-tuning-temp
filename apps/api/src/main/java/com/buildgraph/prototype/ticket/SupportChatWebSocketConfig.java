@@ -1,6 +1,6 @@
 package com.buildgraph.prototype.ticket;
 
-import com.buildgraph.prototype.agent.PcAgentDiagnosisWebSocketHandler;
+import com.buildgraph.prototype.agent.pcagent.PcAgentDiagnosisWebSocketHandler;
 import com.buildgraph.prototype.common.BuildGraphCorsProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

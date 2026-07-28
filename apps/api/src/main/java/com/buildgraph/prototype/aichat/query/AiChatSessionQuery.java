@@ -114,21 +114,9 @@ public class AiChatSessionQuery {
         }
     }
 
-    public void resetContext(Long userInternalId) {
+    public AiChatSessionState startNewSession(Long userInternalId) {
         requireUser(userInternalId);
-        jdbcTemplate.update("""
-                UPDATE ai_chat_sessions
-                SET context = '{}'::jsonb
-                WHERE id = (
-                    SELECT id
-                    FROM ai_chat_sessions
-                    WHERE user_id = ?
-                    ORDER BY created_at DESC, id DESC
-                    LIMIT 1
-                )
-                """,
-                userInternalId
-        );
+        return create(userInternalId);
     }
 
     private Map<String, Object> getOldContext(Long userInternalId) {

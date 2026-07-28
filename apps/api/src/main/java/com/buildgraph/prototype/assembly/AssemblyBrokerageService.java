@@ -1,6 +1,6 @@
 package com.buildgraph.prototype.assembly;
 
-import com.buildgraph.prototype.build.BuildGraphService;
+import com.buildgraph.prototype.build.graph.BuildGraphService;
 import com.buildgraph.prototype.common.ApiException;
 import com.buildgraph.prototype.common.DbValueMapper;
 import com.buildgraph.prototype.common.MockData;

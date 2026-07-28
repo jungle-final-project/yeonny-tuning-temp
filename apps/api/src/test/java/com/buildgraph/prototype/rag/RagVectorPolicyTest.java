@@ -2,7 +2,7 @@ package com.buildgraph.prototype.rag;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.buildgraph.prototype.agent.AgentPurpose;
+import com.buildgraph.prototype.agent.orchestration.AgentPurpose;
 import org.junit.jupiter.api.Test;
 
 class RagVectorPolicyTest {

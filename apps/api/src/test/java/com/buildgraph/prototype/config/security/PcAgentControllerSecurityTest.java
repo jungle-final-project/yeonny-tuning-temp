@@ -18,12 +18,12 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.buildgraph.prototype.admin.AdminController;
 import com.buildgraph.prototype.admin.AdminQueryService;
-import com.buildgraph.prototype.agent.AgentQueryService;
-import com.buildgraph.prototype.agent.AgentDiagnosisChatService;
-import com.buildgraph.prototype.agent.PcAgentAsService;
-import com.buildgraph.prototype.agent.PcAgentController;
-import com.buildgraph.prototype.agent.PcAgentDiagnosisAsRequestService;
-import com.buildgraph.prototype.build.BuildGraphLayoutService;
+import com.buildgraph.prototype.agent.orchestration.AgentQueryService;
+import com.buildgraph.prototype.agent.support.AgentDiagnosisChatService;
+import com.buildgraph.prototype.agent.pcagent.PcAgentAsService;
+import com.buildgraph.prototype.agent.pcagent.PcAgentController;
+import com.buildgraph.prototype.agent.pcagent.PcAgentDiagnosisAsRequestService;
+import com.buildgraph.prototype.build.graph.BuildGraphLayoutService;
 import com.buildgraph.prototype.common.PipelineJobRunRecorder;
 import com.buildgraph.prototype.rag.RagEmbeddingService;
 import com.buildgraph.prototype.rag.RagQueryService;

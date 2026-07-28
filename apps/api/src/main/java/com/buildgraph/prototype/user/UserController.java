@@ -1,6 +1,6 @@
 package com.buildgraph.prototype.user;
 
-import com.buildgraph.prototype.agent.PcAgentAsService;
+import com.buildgraph.prototype.agent.pcagent.PcAgentAsService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;

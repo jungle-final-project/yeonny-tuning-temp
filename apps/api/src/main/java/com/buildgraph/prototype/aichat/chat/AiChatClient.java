@@ -1,7 +1,7 @@
 package com.buildgraph.prototype.aichat.chat;
 
-import com.buildgraph.prototype.agent.LlmProvider;
-import com.buildgraph.prototype.agent.LlmResponseResult;
+import com.buildgraph.prototype.agent.llm.LlmProvider;
+import com.buildgraph.prototype.agent.llm.LlmResponseResult;
 
 
 import com.buildgraph.prototype.common.MockData;

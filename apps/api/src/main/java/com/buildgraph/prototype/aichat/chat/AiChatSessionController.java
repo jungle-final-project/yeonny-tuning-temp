@@ -27,7 +27,7 @@ public class AiChatSessionController {
             @RequestHeader(value = "Authorization", required = false) String authorization
     ) {
         CurrentUserService.CurrentUser user = currentUserService.requireUser(authorization);
-        aiChatSessionQuery.resetContext(user.internalId());
+        aiChatSessionQuery.startNewSession(user.internalId());
         return Map.of("status", "RESET");
     }
 }

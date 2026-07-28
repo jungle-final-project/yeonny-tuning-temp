@@ -10,7 +10,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import com.buildgraph.prototype.build.BuildEvaluationService;
+import com.buildgraph.prototype.build.evaluation.BuildEvaluationService;
 import com.buildgraph.prototype.part.query.PartQuery;
 import com.buildgraph.prototype.part.tool.ToolBuildPart;
 import com.buildgraph.prototype.quote.QuoteDraftHistoryStore.EvaluationCandidate;

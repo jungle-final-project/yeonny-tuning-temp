@@ -1,7 +1,7 @@
 package com.buildgraph.prototype.admin;
 
-import com.buildgraph.prototype.agent.AgentQueryService;
-import com.buildgraph.prototype.build.BuildGraphLayoutService;
+import com.buildgraph.prototype.agent.orchestration.AgentQueryService;
+import com.buildgraph.prototype.build.graph.BuildGraphLayoutService;
 import com.buildgraph.prototype.common.PipelineJobRunRecorder;
 import com.buildgraph.prototype.price.PriceQueryService;
 import com.buildgraph.prototype.rag.RagEmbeddingService;

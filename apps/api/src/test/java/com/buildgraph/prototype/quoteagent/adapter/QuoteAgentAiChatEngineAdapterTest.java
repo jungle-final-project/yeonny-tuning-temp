@@ -5,9 +5,9 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.when;
 
-import com.buildgraph.prototype.agent.AiChatEngineRequest;
-import com.buildgraph.prototype.agent.AiChatEngineResponse;
-import com.buildgraph.prototype.agent.AiChatIntent;
+import com.buildgraph.prototype.agent.chat.AiChatEngineRequest;
+import com.buildgraph.prototype.agent.chat.AiChatEngineResponse;
+import com.buildgraph.prototype.agent.chat.AiChatIntent;
 import com.buildgraph.prototype.aichat.adapter.QuoteAgentAiChatEngineAdapter;
 import com.buildgraph.prototype.aichat.chat.dto.AiChatRequestDto;
 import com.buildgraph.prototype.aichat.chat.dto.AiChatResponseDto;

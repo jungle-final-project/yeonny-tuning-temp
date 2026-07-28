@@ -1,6 +1,6 @@
 package com.buildgraph.prototype.quote;
 
-import com.buildgraph.prototype.build.BuildEvaluationService;
+import com.buildgraph.prototype.build.evaluation.BuildEvaluationService;
 import com.buildgraph.prototype.part.query.PartQuery;
 import com.buildgraph.prototype.part.tool.ToolBuildPart;
 import com.buildgraph.prototype.quote.QuoteDraftHistoryStore.EvaluationCandidate;

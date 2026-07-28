@@ -1,9 +1,9 @@
 package com.buildgraph.prototype.aichat.adapter;
 
-import com.buildgraph.prototype.agent.AiChatAction;
-import com.buildgraph.prototype.agent.AiChatEngineRequest;
-import com.buildgraph.prototype.agent.AiChatEngineResponse;
-import com.buildgraph.prototype.agent.AiChatIntent;
+import com.buildgraph.prototype.agent.chat.AiChatAction;
+import com.buildgraph.prototype.agent.chat.AiChatEngineRequest;
+import com.buildgraph.prototype.agent.chat.AiChatEngineResponse;
+import com.buildgraph.prototype.agent.chat.AiChatIntent;
 import com.buildgraph.prototype.aichat.chat.dto.AiChatRequestDto;
 import com.buildgraph.prototype.aichat.chat.dto.AiChatResponseDto;
 

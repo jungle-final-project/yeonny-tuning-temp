@@ -13,8 +13,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.buildgraph.prototype.agent.AgentQueryService;
-import com.buildgraph.prototype.build.BuildGraphLayoutService;
+import com.buildgraph.prototype.agent.orchestration.AgentQueryService;
+import com.buildgraph.prototype.build.graph.BuildGraphLayoutService;
 import com.buildgraph.prototype.price.PriceQueryService;
 import com.buildgraph.prototype.rag.RagEmbeddingService;
 import com.buildgraph.prototype.rag.RagQueryService;

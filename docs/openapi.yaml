@@ -576,13 +576,13 @@ paths:
                 $ref: "#/components/schemas/ErrorResponse"
   /api/ai/build-chat/session/reset:
     post:
-      summary: 현재 사용자의 Build Chat 문맥 초기화
-      description: 로그인 사용자의 현재 ai_chat_sessions.context를 빈 객체로 초기화한다. 세션 ID는 요청이나 응답에 노출하지 않는다.
+      summary: 현재 사용자의 새 Build Chat 대화 시작
+      description: 로그인 사용자의 이전 대화는 유지하고 빈 context의 새 ai_chat_sessions 행을 생성한다. 세션 ID는 요청이나 응답에 노출하지 않는다.
       security:
         - bearerAuth: []
       responses:
         "200":
-          description: 대화 문맥 초기화 완료
+          description: 새 대화 세션 생성 완료
           content:
             application/json:
               schema:

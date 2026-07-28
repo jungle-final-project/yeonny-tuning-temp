@@ -48,13 +48,13 @@ class AiChatSessionControllerTest {
     }
 
     @Test
-    void resetClearsCurrentUsersServerContext() throws Exception {
+    void resetStartsNewServerSessionForCurrentUser() throws Exception {
         mockMvc.perform(post("/api/ai/build-chat/session/reset")
                         .header("Authorization", USER_TOKEN))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("RESET"));
 
-        verify(aiChatSessionQuery).resetContext(USER.internalId());
+        verify(aiChatSessionQuery).startNewSession(USER.internalId());
     }
 
     @Test

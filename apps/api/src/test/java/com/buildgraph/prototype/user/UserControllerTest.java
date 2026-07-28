@@ -12,7 +12,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.buildgraph.prototype.agent.PcAgentAsService;
+import com.buildgraph.prototype.agent.pcagent.PcAgentAsService;
 import com.buildgraph.prototype.common.ApiException;
 import jakarta.servlet.http.HttpServletRequest;
 import java.net.URI;

@@ -7,8 +7,8 @@ import java.util.Map;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
-import com.buildgraph.prototype.agent.AiProfileConfig;
-import com.buildgraph.prototype.agent.AiProfileDefinition;
+import com.buildgraph.prototype.agent.llm.AiProfileConfig;
+import com.buildgraph.prototype.agent.llm.AiProfileDefinition;
 import com.buildgraph.prototype.aichat.chat.dto.AiChatResponseDto;
 import com.fasterxml.jackson.databind.ObjectMapper;
 

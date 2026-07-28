@@ -33,6 +33,11 @@ public class PartMatchService {
         List<Map<String, Object>> partVectors = partMatchQuery.findAllPartVectors(constraints);
         List<Map<String, Object>> scoredParts = scoreAllParts(partVectors, userVectors);
 
+        /* 임시 출력 코드 */
+        userVectors.forEach((category, vector) ->
+            System.out.println(category + " 사용자 벡터: " + vector)
+        );
+
         /* 조합 생성 및 검증 */
         return partMatchGreedyBuilder.greedyBuildOrchestrator(
                 scoredParts,
@@ -57,6 +62,10 @@ public class PartMatchService {
                 category,
                 requiredConstraint
         );
+
+        /* 임시 출력 코드 */
+        System.out.println(category + "용 사용자 벡터: " + userVector);
+
         /* 내적 점수가 높은 부품 반환 */
         List<Map<String, Object>> scoredParts = scoreParts(
                 partVectors,
@@ -91,6 +100,10 @@ public class PartMatchService {
                                                             category,
                                                             requiredConstraint
                                                     );
+
+        /* 임시 출력 코드 */
+        System.out.println(category + "용 사용자 벡터: " + userVector);
+                  
         /* 내적 계산 구하기: 동시에 산출 점수 기준 내림차순 수행 */
         List<Map<String, Object>> scoredParts = scoreParts(
                 partVectors,
