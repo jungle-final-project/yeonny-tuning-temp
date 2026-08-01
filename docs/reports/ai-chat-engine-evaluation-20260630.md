@@ -42,7 +42,7 @@
 검증용 로컬 복사본에서 실행했다. OneDrive 경로에서는 Gradle test worker가 classpath를 잘못 읽는 현상이 반복되어, 같은 소스를 `C:\Users\cedis\AppData\Local\Temp\hyunjin-ai-chat-engine-test`로 복사해 테스트했다.
 
 ```powershell
-.\gradlew.bat test --tests com.buildgraph.prototype.agent.DefaultAiChatEngineEvaluationTest --no-daemon
+.\gradlew.bat test --tests com.buildgraph.prototype.ai.engine_legacy.DefaultAiChatEngineEvaluationTest --no-daemon
 .\gradlew.bat test --no-daemon
 ```
 

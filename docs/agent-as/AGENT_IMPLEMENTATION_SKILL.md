@@ -99,7 +99,7 @@
 - `apps/api/src/main/java/com/buildgraph/prototype/config/security/AgentAuthenticationToken.java`
 - `apps/api/src/main/java/com/buildgraph/prototype/config/security/AgentIdempotencyFilter.java`
 - `apps/api/src/main/java/com/buildgraph/prototype/config/security/AgentIdempotencyService.java`
-- `apps/api/src/main/java/com/buildgraph/prototype/agent/persistence/AgentDeviceEntity.java`
-- `apps/api/src/main/java/com/buildgraph/prototype/agent/persistence/AgentIdempotencyRecordEntity.java`
+- `apps/api/src/main/java/com/buildgraph/prototype/support/pcagent/persistence/AgentDeviceEntity.java`
+- `apps/api/src/main/java/com/buildgraph/prototype/support/pcagent/persistence/AgentIdempotencyRecordEntity.java`
 - `apps/api/src/main/resources/db/migration/V53__pc_agent_gold_mode_contract.sql`
 - `apps/api/src/main/resources/db/migration/V54__agent_idempotency_records.sql`

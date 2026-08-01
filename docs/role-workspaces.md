@@ -8,8 +8,8 @@
 | --- | --- | --- |
 | 1번 | `apps/web/src/features/quote`, `apps/web/src/features/auth`, `apps/api/src/main/java/com/buildgraph/prototype/user`, `apps/api/src/main/java/com/buildgraph/prototype/auth` | 소비자 견적 흐름, 추천 UI, 로그인/회원가입 화면/API |
 | 2번 | `apps/api/src/main/java/com/buildgraph/prototype/part`, `apps/api/src/main/java/com/buildgraph/prototype/price`, `apps/web/src/features/parts` | 부품 DB, Tool check, 가격 알림 |
-| 3번 | `apps/api/src/main/java/com/buildgraph/prototype/agent`, `apps/api/src/main/java/com/buildgraph/prototype/rag`, `apps/web/src/features/admin/pages/*Agent*`, `*Tool*`, `*Rag*` | Agent/RAG/Tool 근거와 관리자 검토 화면 |
-| 4번 | `apps/pc-agent`, `apps/api/src/main/java/com/buildgraph/prototype/log`, `apps/api/src/main/java/com/buildgraph/prototype/ticket`, `apps/web/src/features/support` | PC Agent, 로그 업로드, AS 티켓 |
+| 3번 | `apps/api/src/main/java/com/buildgraph/prototype/ai`, `apps/api/src/main/java/com/buildgraph/prototype/recommendation`, `apps/web/src/features/admin/pages/*Agent*`, `*Tool*`, `*Rag*` | LLM/RAG 오케스트레이션, AI Chat, 추천 엔진, Tool 근거와 관리자 검토 화면 |
+| 4번 | `apps/pc-agent`, `apps/api/src/main/java/com/buildgraph/prototype/support`, `apps/web/src/features/support` | PC Agent API·진단·로그, 사용자 지원·AS 티켓 |
 | 5번 | `infra`, `.github/workflows`, `tools`, `apps/api/src/main/java/com/buildgraph/prototype/admin`, `apps/api/src/main/java/com/buildgraph/prototype/common`, `apps/web/src/components`, `apps/web/src/features/admin/pages/AdminDashboardPage.tsx` | 인프라, 인증 공통 연동, 관리자 shell, CI |
 
 ## 첫 PR 목표

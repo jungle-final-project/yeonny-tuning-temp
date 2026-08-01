@@ -46,8 +46,8 @@
 
 첫 PR 목표:
 
-- `apps/api/src/main/java/com/buildgraph/prototype/agent`에 Agent 상태 전이 skeleton을 추가합니다.
-- `apps/api/src/main/java/com/buildgraph/prototype/rag`에 RAG 근거 조회 경계를 정리합니다.
+- `apps/api/src/main/java/com/buildgraph/prototype/ai`에 Agent 상태 전이 skeleton을 추가합니다.
+- `apps/api/src/main/java/com/buildgraph/prototype/ai/rag`에 RAG 근거 조회 경계를 정리합니다.
 - 관리자 Agent/RAG/Tool 화면의 필드와 OpenAPI schema를 맞춥니다.
 
 완료 기준:
@@ -62,7 +62,7 @@
 
 - `apps/pc-agent`의 JSONL 형식을 유지하면서 필요한 지표를 추가할 위치를 정합니다.
 - `apps/web/src/features/support`의 AS 접수/티켓 상세 흐름을 실제 API wrapper와 연결합니다.
-- `apps/api/src/main/java/com/buildgraph/prototype/log`와 `ticket`의 요청/응답 skeleton을 구체화합니다.
+- `apps/api/src/main/java/com/buildgraph/prototype/support/log`와 `ticket`의 요청/응답 skeleton을 구체화합니다.
 
 완료 기준:
 

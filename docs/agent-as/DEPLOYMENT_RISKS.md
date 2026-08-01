@@ -30,7 +30,7 @@ Use this format and keep facts separate from assumptions.
 - Owner: B, A
 - Severity: P1
 - Status: Mitigated for backend, Open for UI/contract
-- Source: `apps/api/src/main/java/com/buildgraph/prototype/agent/PcAgentAsService.java`, `apps/api/src/main/java/com/buildgraph/prototype/admin/AdminController.java`
+- Source: `apps/api/src/main/java/com/buildgraph/prototype/support/pcagent/api/PcAgentAsService.java`, `apps/api/src/main/java/com/buildgraph/prototype/admin/AdminController.java`
 - Fact: Register now validates `agent_activation_tokens.token_hash` and no longer treats the old demo activation token as product behavior. Backend admin API can issue activation tokens and returns the raw token only once.
 - Impact: Service deployment can bootstrap Agent registration through backend/API, but A still needs to decide how web UI and OpenAPI contract expose the issue/reissue flow.
 - Current decision: Keep the backend issuing path in development. Do not build web UI in B scope.

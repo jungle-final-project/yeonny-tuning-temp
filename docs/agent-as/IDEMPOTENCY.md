@@ -9,15 +9,15 @@ PC Agent는 네트워크 장애, 재시도, 프로세스 재시작으로 같은 
 | 구분 | 실제 경로 |
 |---|---|
 | migration | `apps/api/src/main/resources/db/migration/V54__agent_idempotency_records.sql` |
-| Entity | `apps/api/src/main/java/com/buildgraph/prototype/agent/persistence/AgentIdempotencyRecordEntity.java` |
-| Repository | `apps/api/src/main/java/com/buildgraph/prototype/agent/persistence/AgentIdempotencyRecordRepository.java` |
+| Entity | `apps/api/src/main/java/com/buildgraph/prototype/support/pcagent/persistence/AgentIdempotencyRecordEntity.java` |
+| Repository | `apps/api/src/main/java/com/buildgraph/prototype/support/pcagent/persistence/AgentIdempotencyRecordRepository.java` |
 | Service | `apps/api/src/main/java/com/buildgraph/prototype/config/security/AgentIdempotencyService.java` |
 | Filter | `apps/api/src/main/java/com/buildgraph/prototype/config/security/AgentIdempotencyFilter.java` |
 | Key extractor | `apps/api/src/main/java/com/buildgraph/prototype/config/security/AgentIdempotencyKeyExtractor.java` |
 | Decision record | `apps/api/src/main/java/com/buildgraph/prototype/config/security/AgentIdempotencyDecision.java` |
 | Request body wrapper | `apps/api/src/main/java/com/buildgraph/prototype/config/security/CachedBodyHttpServletRequest.java` |
 | Security Chain 연결 | `apps/api/src/main/java/com/buildgraph/prototype/config/security/AgentSecurityConfig.java` |
-| migration 테스트 | `apps/api/src/test/java/com/buildgraph/prototype/agent/persistence/AgentIdempotencyMigrationContractTest.java` |
+| migration 테스트 | `apps/api/src/test/java/com/buildgraph/prototype/support/pcagent/persistence/AgentIdempotencyMigrationContractTest.java` |
 | service 테스트 | `apps/api/src/test/java/com/buildgraph/prototype/config/security/AgentIdempotencyServiceTest.java` |
 | filter/security 테스트 | `apps/api/src/test/java/com/buildgraph/prototype/config/security/AgentSecurityChainTest.java` |
 

@@ -5,7 +5,7 @@ import com.buildgraph.prototype.common.MockData;
 import com.buildgraph.prototype.common.ReadThroughTtlCache;
 import com.buildgraph.prototype.part.query.PartDetailCachedLoader;
 import com.buildgraph.prototype.part.query.PartDetailDto;
-import com.buildgraph.prototype.quote.QuoteDraftReadCache;
+import com.buildgraph.prototype.quote.draft.QuoteDraftReadCache;
 import com.buildgraph.prototype.recommendation.PartContextRecommendationService;
 import com.buildgraph.prototype.user.CurrentUserService;
 import java.time.Duration;

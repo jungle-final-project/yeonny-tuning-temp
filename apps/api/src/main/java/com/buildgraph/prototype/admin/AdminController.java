@@ -1,14 +1,14 @@
 package com.buildgraph.prototype.admin;
 
-import com.buildgraph.prototype.agent.orchestration.AgentQueryService;
-import com.buildgraph.prototype.build.graph.BuildGraphLayoutService;
+import com.buildgraph.prototype.ai.orchestration.AgentQueryService;
+import com.buildgraph.prototype.quote.build.graph.BuildGraphLayoutService;
 import com.buildgraph.prototype.common.PipelineJobRunRecorder;
 import com.buildgraph.prototype.price.PriceQueryService;
-import com.buildgraph.prototype.rag.RagEmbeddingService;
-import com.buildgraph.prototype.rag.RagQueryService;
-import com.buildgraph.prototype.ticket.AdminSupportChatQueueWebSocketHandler;
-import com.buildgraph.prototype.ticket.SupportChatWebSocketHandler;
-import com.buildgraph.prototype.ticket.TicketQueryService;
+import com.buildgraph.prototype.ai.rag.RagEmbeddingService;
+import com.buildgraph.prototype.ai.rag.RagQueryService;
+import com.buildgraph.prototype.support.ticket.AdminSupportChatQueueWebSocketHandler;
+import com.buildgraph.prototype.support.ticket.SupportChatWebSocketHandler;
+import com.buildgraph.prototype.support.ticket.TicketQueryService;
 import com.buildgraph.prototype.user.CurrentUserService;
 import java.util.Map;
 import org.springframework.http.HttpStatus;

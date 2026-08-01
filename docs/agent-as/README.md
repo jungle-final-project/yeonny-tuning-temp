@@ -90,16 +90,16 @@ Mock 구매
 
 | 구분 | 실제 경로 |
 |---|---|
-| AgentDevice Entity | `apps/api/src/main/java/com/buildgraph/prototype/agent/persistence/AgentDeviceEntity.java` |
-| AgentDeviceRepository | `apps/api/src/main/java/com/buildgraph/prototype/agent/persistence/AgentDeviceRepository.java` |
+| AgentDevice Entity | `apps/api/src/main/java/com/buildgraph/prototype/support/pcagent/persistence/AgentDeviceEntity.java` |
+| AgentDeviceRepository | `apps/api/src/main/java/com/buildgraph/prototype/support/pcagent/persistence/AgentDeviceRepository.java` |
 | AgentPrincipal | `apps/api/src/main/java/com/buildgraph/prototype/config/security/AgentPrincipal.java` |
 | AgentAuthenticationToken | `apps/api/src/main/java/com/buildgraph/prototype/config/security/AgentAuthenticationToken.java` |
 | AgentSecurityConfig | `apps/api/src/main/java/com/buildgraph/prototype/config/security/AgentSecurityConfig.java` |
 | AgentTokenAuthenticationService | `apps/api/src/main/java/com/buildgraph/prototype/config/security/AgentTokenAuthenticationService.java` |
 | Agent access token filter | `apps/api/src/main/java/com/buildgraph/prototype/config/security/AgentAccessTokenFilter.java` |
 | Agent token hasher | `apps/api/src/main/java/com/buildgraph/prototype/config/security/AgentTokenHasher.java` |
-| Idempotency Entity | `apps/api/src/main/java/com/buildgraph/prototype/agent/persistence/AgentIdempotencyRecordEntity.java` |
-| Idempotency Repository | `apps/api/src/main/java/com/buildgraph/prototype/agent/persistence/AgentIdempotencyRecordRepository.java` |
+| Idempotency Entity | `apps/api/src/main/java/com/buildgraph/prototype/support/pcagent/persistence/AgentIdempotencyRecordEntity.java` |
+| Idempotency Repository | `apps/api/src/main/java/com/buildgraph/prototype/support/pcagent/persistence/AgentIdempotencyRecordRepository.java` |
 | Idempotency Service | `apps/api/src/main/java/com/buildgraph/prototype/config/security/AgentIdempotencyService.java` |
 | Idempotency Filter | `apps/api/src/main/java/com/buildgraph/prototype/config/security/AgentIdempotencyFilter.java` |
 | Idempotency Key Extractor | `apps/api/src/main/java/com/buildgraph/prototype/config/security/AgentIdempotencyKeyExtractor.java` |
@@ -110,8 +110,8 @@ Mock 구매
 | Idempotency DB migration | `apps/api/src/main/resources/db/migration/V54__agent_idempotency_records.sql` |
 | Agent 보안 테스트 | `apps/api/src/test/java/com/buildgraph/prototype/config/security/AgentSecurityChainTest.java` |
 | Idempotency 서비스 테스트 | `apps/api/src/test/java/com/buildgraph/prototype/config/security/AgentIdempotencyServiceTest.java` |
-| Idempotency migration 테스트 | `apps/api/src/test/java/com/buildgraph/prototype/agent/persistence/AgentIdempotencyMigrationContractTest.java` |
-| JPA 매핑 테스트 | `apps/api/src/test/java/com/buildgraph/prototype/agent/persistence/AgentAsJpaMappingTest.java` |
+| Idempotency migration 테스트 | `apps/api/src/test/java/com/buildgraph/prototype/support/pcagent/persistence/AgentIdempotencyMigrationContractTest.java` |
+| JPA 매핑 테스트 | `apps/api/src/test/java/com/buildgraph/prototype/support/pcagent/persistence/PcAgentJpaMappingTest.java` |
 | 진행 상태 문서 | `C:\나만무\status.md` |
 
 ## 확인 필요

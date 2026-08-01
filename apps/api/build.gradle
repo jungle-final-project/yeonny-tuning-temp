@@ -67,6 +67,8 @@ dependencies {
     implementation 'org.springframework.security:spring-security-crypto'
     implementation 'org.springframework.security:spring-security-oauth2-jose'
     implementation 'com.github.ben-manes.caffeine:caffeine'
+    /* 토큰 수 측정하는 의존성 */
+    implementation 'com.knuddels:jtokkit:1.1.0'
     implementation 'org.flywaydb:flyway-core'
     runtimeOnly 'org.flywaydb:flyway-database-postgresql'
     runtimeOnly 'org.postgresql:postgresql'

@@ -43,14 +43,12 @@ seed/
 | 도메인 | 패키지 | 담당 흐름 |
 | --- | --- | --- |
 | user | `.../user` | 로그인, 회원가입, 현재 사용자 |
-| build | `.../build` | 요구사항 파싱, 추천 빌드, 부품 변경 |
+| quote | `.../quote` | 견적 초안, 추천 빌드, 조립·결제 경계 |
 | part | `.../part` | 부품 목록, 부품 상세, Tool check |
 | price | `.../price` | 목표가 알림, 가격 수집 작업 |
-| agent | `.../agent` | Agent 세션, 상태 전이 |
-| rag | `.../rag` | 근거 검색, 근거 상세 |
-| log | `.../log` | Agent 로그 업로드 |
-| ticket | `.../ticket` | AS 티켓 |
-| recommendation | `.../recommendation` | 홈 추천부품 스코어링, 추천 학습 이벤트/모델 운영 |
+| ai | `.../ai` | 대화 엔진, LLM, RAG, Tool, 제한된 오케스트레이션 |
+| support | `.../support` | 사용자 상담, PC Agent, 로그 분석, AS 티켓 |
+| recommendation | `.../recommendation` | 벡터 매칭, 홈 추천, 추천 학습 이벤트·모델 운영 |
 | admin | `.../admin` | 관리자 dashboard와 운영 조회 |
 
 ## 프론트엔드 구조
