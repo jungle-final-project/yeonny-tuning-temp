@@ -132,7 +132,7 @@ Figma 보드 처리:
 
 ## 검증 로그
 
-- `.\gradlew.bat test --tests "com.buildgraph.prototype.agent.PartReplacementRankerTest" --tests "com.buildgraph.prototype.build.BuildChatServiceTest" --no-daemon`: 통과
+- `.\gradlew.bat test --tests "com.buildgraph.prototype.ai.tool.PartReplacementRankerTest" --tests "com.buildgraph.prototype.quote.build.chat.BuildChatServiceTest" --no-daemon`: 통과
 - `npm --prefix apps/web run test -- tests/home.spec.ts tests/self-quote.spec.ts`: 통과
 - `python tools/validate_openapi.py docs/openapi.yaml`: 통과, 85 paths
 - `npm --prefix apps/web run test`: 통과, 107 tests

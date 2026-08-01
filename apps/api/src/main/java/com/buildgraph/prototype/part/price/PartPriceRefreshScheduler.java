@@ -2,7 +2,7 @@ package com.buildgraph.prototype.part.price;
 
 import com.buildgraph.prototype.common.DemoFreezeGuard;
 import com.buildgraph.prototype.common.PipelineJobRunRecorder;
-import com.buildgraph.prototype.recommender.partvector.PartVectorCalculator;
+import com.buildgraph.prototype.recommendation.engine.partvector.PartVectorCalculator;
 
 import java.util.Map;
 import org.slf4j.Logger;

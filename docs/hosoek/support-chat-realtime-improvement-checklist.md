@@ -24,7 +24,7 @@
 
 대상 범위:
 
-- `apps/api/src/main/java/com/buildgraph/prototype/ticket`
+- `apps/api/src/main/java/com/buildgraph/prototype/support/ticket`
 - `apps/api/src/main/java/com/buildgraph/prototype/admin`
 - `apps/web/src/features/support`
 - `apps/web/src/features/admin/pages/AdminSupportChatSessionsPage.tsx`

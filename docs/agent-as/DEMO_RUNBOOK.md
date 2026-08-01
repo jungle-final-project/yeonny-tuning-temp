@@ -136,8 +136,8 @@ C:\Users\82103\anaconda3\python.exe tools\validate_openapi.py
 cd apps\api
 .\gradlew.bat test --tests com.buildgraph.prototype.config.security.AgentSecurityChainTest --no-daemon
 .\gradlew.bat test --tests com.buildgraph.prototype.config.security.PcAgentControllerSecurityTest --no-daemon
-.\gradlew.bat test --tests com.buildgraph.prototype.agent.PcAgentAsServiceTest --no-daemon
-.\gradlew.bat test --tests com.buildgraph.prototype.ticket.TicketQueryServiceTest --no-daemon
+.\gradlew.bat test --tests com.buildgraph.prototype.support.pcagent.api.PcAgentAsServiceTest --no-daemon
+.\gradlew.bat test --tests com.buildgraph.prototype.support.ticket.TicketQueryServiceTest --no-daemon
 cd ..\..
 
 cd apps\web

@@ -10,8 +10,8 @@
 
 ## Java 경계
 
-- Interface: `com.buildgraph.prototype.agent.AiChatEngine`
-- 기본 구현: `com.buildgraph.prototype.agent.DefaultAiChatEngine`
+- Interface: `com.buildgraph.prototype.ai.engine_legacy.AiChatEngine`
+- 기본 구현: `com.buildgraph.prototype.ai.engine_legacy.DefaultAiChatEngine`
 - 요청 DTO: `AiChatEngineRequest`
 - 응답 DTO: `AiChatEngineResponse`
 - 요구사항 분석 연결 DTO: `QuoteRequirementAnalysisRequest`, `QuoteRequirementAnalysisResult`

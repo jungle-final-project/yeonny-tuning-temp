@@ -103,8 +103,8 @@ Controller가 직접 `Idempotency-Key` 저장 로직을 구현하지 않는다. 
 
 - `apps/api/src/test/java/com/buildgraph/prototype/config/security/AgentSecurityChainTest.java`
 - `apps/api/src/test/java/com/buildgraph/prototype/config/security/AgentIdempotencyServiceTest.java`
-- `apps/api/src/test/java/com/buildgraph/prototype/agent/persistence/AgentIdempotencyMigrationContractTest.java`
-- `apps/api/src/test/java/com/buildgraph/prototype/agent/persistence/AgentAsJpaMappingTest.java`
+- `apps/api/src/test/java/com/buildgraph/prototype/support/pcagent/persistence/AgentIdempotencyMigrationContractTest.java`
+- `apps/api/src/test/java/com/buildgraph/prototype/support/pcagent/persistence/PcAgentJpaMappingTest.java`
 
 테스트 기준:
 

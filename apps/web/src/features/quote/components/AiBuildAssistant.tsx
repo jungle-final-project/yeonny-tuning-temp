@@ -46,7 +46,7 @@ import {
   type BuildGraphFocus,
   type PartCategory
 } from '../aiSelection';
-import { buildChat, resetBuildChatSession, resolveBuildGraph } from '../quoteApi';
+import { buildChat, getBuildChatContextProgress, resetBuildChatSession, resolveBuildGraph, type AiChatContextProgress } from '../quoteApi';
 
 type AiBuildAssistantProps = {
   surface?: 'home' | 'self-quote';
@@ -227,6 +227,14 @@ export function AiBuildAssistant({ surface = 'home', variant = 'floating', onBoa
     queryKey: ['quote-draft', 'current'],
     queryFn: getCurrentQuoteDraft,
     enabled: hasToken && isPanelOpen
+  });
+  const contextProgressQuery = useQuery({
+    queryKey: ['ai-build-chat', 'context-progress'],
+    queryFn: getBuildChatContextProgress,
+    enabled: hasToken && isPanelOpen,
+    refetchInterval: isSending ? 250 : false,
+    refetchOnWindowFocus: false,
+    retry: false
   });
 
   useEffect(() => {
@@ -657,6 +665,9 @@ export function AiBuildAssistant({ surface = 'home', variant = 'floating', onBoa
         setPending(null);
         setPendingVisible(false);
       }
+      if (getToken()) {
+        void contextProgressQuery.refetch();
+      }
       setIsSending(false);
     }
   }
@@ -881,6 +892,7 @@ export function AiBuildAssistant({ surface = 'home', variant = 'floating', onBoa
     setSubmitError(null);
     try {
       await resetBuildChatSession();
+      await contextProgressQuery.refetch();
       const nextSession = resetAssistantConversation(ownerKey);
       setSession(nextSession);
       setPrompt('');
@@ -958,6 +970,11 @@ export function AiBuildAssistant({ surface = 'home', variant = 'floating', onBoa
             </button>
           </div>
         ) : null}
+        <ContextUsageStatus
+          progress={contextProgressQuery.data}
+          isCompressing={isSending && contextProgressQuery.data?.phase === 'COMPRESSING'}
+          size="large"
+        />
         <label className="sr-only" htmlFor="ai-build-chat-input">AI에게 PC 견적 질문</label>
         <div className="flex min-h-[78px] items-center gap-3 rounded-full border border-slate-200 bg-white px-5 py-3 shadow-[0_22px_70px_rgba(15,23,42,0.14)] focus-within:border-slate-400 focus-within:ring-4 focus-within:ring-slate-100">
           <input
@@ -1200,6 +1217,10 @@ export function AiBuildAssistant({ surface = 'home', variant = 'floating', onBoa
               </button>
             </div>
           ) : null}
+          <ContextUsageStatus
+            progress={contextProgressQuery.data}
+            isCompressing={isSending && contextProgressQuery.data?.phase === 'COMPRESSING'}
+          />
           <label className="sr-only" htmlFor="ai-build-chat-input">AI 챗봇에게 PC 사양 질문</label>
           <div className="flex gap-2 rounded-full border border-slate-200 bg-white p-1.5 shadow-inner focus-within:border-[#de6c2d] focus-within:ring-4 focus-within:ring-[#de6c2d]/15">
             <input
@@ -1227,6 +1248,67 @@ export function AiBuildAssistant({ surface = 'home', variant = 'floating', onBoa
   );
 
   return panel;
+}
+
+function ContextUsageStatus({
+  progress,
+  isCompressing,
+  size = 'default'
+}: {
+  progress?: AiChatContextProgress;
+  isCompressing: boolean;
+  size?: 'default' | 'large';
+}) {
+  const maxTokens = Math.max(1, progress?.maxTokens ?? 1500);
+  const usedTokens = Math.max(0, progress?.usedTokens ?? 0);
+  const remainingTokens = Math.max(0, progress?.remainingTokens ?? maxTokens - usedTokens);
+  const usagePercent = Math.min(100, Math.round((usedTokens / maxTokens) * 100));
+  const radius = 17;
+  const circumference = 2 * Math.PI * radius;
+  const dashOffset = circumference * (1 - usagePercent / 100);
+  const circleSize = size === 'large' ? 'h-11 w-11' : 'h-9 w-9';
+
+  return (
+    <div className={`mb-2 flex min-h-9 items-center ${isCompressing ? 'justify-between' : 'justify-end'}`}>
+      {isCompressing ? (
+        <span className="text-xs font-medium text-slate-400" aria-live="polite">
+          대화 맥락 압축 중
+        </span>
+      ) : null}
+      <div
+        className="group relative shrink-0"
+        data-testid="ai-context-usage"
+        aria-label={`대화 맥락 사용량 ${usedTokens} 토큰, 남은 양 ${remainingTokens} 토큰`}
+      >
+        <svg className={`${circleSize} -rotate-90`} viewBox="0 0 44 44" aria-hidden="true">
+          <circle cx="22" cy="22" r={radius} fill="none" stroke="currentColor" strokeWidth="4" className="text-slate-200" />
+          <circle
+            cx="22"
+            cy="22"
+            r={radius}
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="4"
+            strokeLinecap="round"
+            strokeDasharray={circumference}
+            strokeDashoffset={dashOffset}
+            className="text-[#de6c2d] transition-[stroke-dashoffset] duration-300"
+          />
+        </svg>
+        <span className="pointer-events-none absolute inset-0 grid place-items-center text-[9px] font-black text-slate-600">
+          {usagePercent}%
+        </span>
+        <div
+          role="tooltip"
+          className="pointer-events-none absolute bottom-full right-0 z-30 mb-2 w-44 rounded-lg bg-slate-900 px-3 py-2 text-left text-xs text-white opacity-0 shadow-xl transition-opacity group-hover:opacity-100 group-focus-within:opacity-100"
+        >
+          <div className="font-bold">컨텍스트 사용량</div>
+          <div className="mt-1 text-slate-200">사용량 {usedTokens.toLocaleString()} / {maxTokens.toLocaleString()} 토큰</div>
+          <div className="text-slate-200">남은 양 {remainingTokens.toLocaleString()} 토큰</div>
+        </div>
+      </div>
+    </div>
+  );
 }
 
 function normalizeBoardFocus(value: AiBoardFocus | null | undefined): AiBoardFocus | null {

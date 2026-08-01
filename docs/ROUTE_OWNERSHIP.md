@@ -46,10 +46,10 @@ MVP 기준 결정값:
 | 영역 | package 규칙 |
 |---|---|
 | Auth/User | `com.buildgraph.prototype.user`, `com.buildgraph.prototype.auth` |
-| Quote/Build | `com.buildgraph.prototype.build`, `com.buildgraph.prototype.requirement` |
+| Quote/Build | `com.buildgraph.prototype.quote` |
 | Parts/Price/Tool | `com.buildgraph.prototype.part`, `com.buildgraph.prototype.price`, `com.buildgraph.prototype.tool` |
-| Agent/RAG | `com.buildgraph.prototype.agent`, `com.buildgraph.prototype.rag` |
-| Support/AS | `com.buildgraph.prototype.log`, `com.buildgraph.prototype.ticket` |
+| Agent/RAG | `com.buildgraph.prototype.ai` |
+| Support/AS | `com.buildgraph.prototype.support` |
 | Admin | `com.buildgraph.prototype.admin` |
 | Common/Infra | `com.buildgraph.prototype.common`, config, security, migration |
 
@@ -79,7 +79,7 @@ MVP 기준 결정값:
 |---|---|
 | 담당 화면 route | `/`, `/requirements/new`, `/builds/latest`, `/builds/:buildId`, `/builds/:buildId/change-part`, `/my/quotes`, `/my/profile`, `/login`, `/signup`, `/auth/callback`, `/admin/login`, `/admin/build-graph-layouts` |
 | frontend files | `features/quote/**`, `features/auth/**` |
-| backend packages | `build`, `requirement`, `user`, `auth` |
+| backend packages | `quote.build`, `quote.draft`, `quote.assembly`, `user` |
 | DB tables | `requirements`, `builds`, `build_items`, `users`, `user_auth_providers`, `refresh_tokens` |
 | API endpoints | `POST /api/requirements/parse`, `POST /api/builds/recommend`, `POST /api/builds/from-chat`, `POST /api/build-graphs/resolve`, `GET /api/builds/{id}`, `GET /api/builds/history`, `POST /api/builds/{id}/change-part`, `POST /api/users`, `POST /api/users/me/password-verification`, `PATCH /api/users/me`, `POST /api/auth/login`, `POST /api/auth/refresh`, `POST /api/auth/logout`, `GET /api/auth/me`, `GET /api/auth/google/start`, `GET /api/auth/google/callback`, `POST /api/auth/exchange` |
 | 협업자 | Auth 공통/token/guard/security는 5번, Tool/RAG 근거는 3번, parts 데이터는 2번, 관리자 관계도 배치 API는 5번 admin shell/security/migration과 협업 |
@@ -94,7 +94,7 @@ Auth 화면과 Auth/User API 구현 주 owner는 1번이다. 5번은 `apps/web/s
 |---|---|
 | 담당 화면 route | `/self-quote`, `/parts`, `/admin/parts`, `/admin/price-jobs`, `/my/quotes`의 가격 알림 영역 |
 | frontend files | `features/parts/**`, `features/admin/pages/AdminPartsPage.tsx`, `features/admin/pages/AdminPriceJobsPage.tsx` |
-| backend packages | `part`, `price`, `tool`, `quote` |
+| backend packages | `part`, `price`, `ai.tool`, `quote.draft` |
 | DB tables | `parts`, `price_snapshots`, `part_external_offers`, `part_catalog_refresh_jobs`, `part_catalog_candidates`, `manufacturer_sources`, `manufacturer_posts`, `quote_drafts`, `quote_draft_items`, `price_alerts`, `price_jobs`, `pipeline_job_runs`, `compatibility_rules`, `benchmark_summaries` |
 | API endpoints | `GET /api/parts`, `GET /api/parts/{id}`, `GET /api/parts/{id}/price-history`, `GET /api/quote-drafts/current`, `PUT /api/quote-drafts/current/apply-ai-build`, `PUT/PATCH/DELETE /api/quote-drafts/current/items/{partId}`, `GET /api/price-alerts`, `POST /api/price-alerts`, `GET /api/admin/price-jobs`, `POST /api/admin/price-jobs/run`, `GET /api/admin/pipeline-job-runs`, `GET/POST /api/admin/parts`, `GET /api/admin/parts/quality-report`, `GET/PATCH/DELETE /api/admin/parts/{id}`, `POST /api/admin/parts/{id}/restore`, `POST /api/admin/parts/{id}/manual-price`, `PATCH /api/admin/parts/{id}/external-offer`, `POST /api/admin/parts/catalog/refresh`, `POST /api/admin/parts/external-offers/refresh`, `POST /api/admin/parts/danawa-price-snapshots/refresh`, `POST /api/admin/parts/danawa-price-trends/refresh`, source/post/candidate CRUD under `/api/admin/manufacturer-*`, `POST /api/admin/manufacturer-sources/{id}/scan`, `POST /api/admin/manufacturer-sources/scan`, `POST /api/admin/manufacturer-posts/{id}/ai-asset-draft`, `POST /api/admin/part-catalog-candidates/{id}/approve|reject|refresh-offers`, `GET/POST /api/admin/part-alias-rules`, `GET /api/admin/part-alias-review-items`, `GET /api/admin/part-alias-review-items/summary`, `POST /api/admin/part-alias-review-items/{id}/resolve|ignore`, 5개 Tool API |
 | 협업자 | `price_jobs`, catalog refresh, external offer refresh, manufacturer release intake infra 실행 환경은 5번, build 연동은 1번, Agent Tool 이력과 AI 분류 고도화는 3번 |
@@ -111,9 +111,9 @@ Auth 화면과 Auth/User API 구현 주 owner는 1번이다. 5번은 `apps/web/s
 |---|---|
 | 담당 화면 route | `/support/ai-chat`, `/admin/agent-sessions`, `/admin/agent-sessions/:id`, `/admin/tool-invocations`, `/admin/tool-invocations/:id`, `/admin/rag-evidence`, `/admin/rag-evidence/:id` |
 | frontend files | `features/support/**` 중 AS AI Chat 화면/API, `features/admin/agent/**`, `features/admin/evidence/**` |
-| backend packages | `agent`, `rag`, `recommendation`, `quoteagent`, `recommender` |
+| backend packages | `ai`, `recommendation` |
 | DB tables | `agent_sessions`, `tool_invocations`, `rag_evidence`, `as_chat_sessions`, `as_chat_messages`, `llm_generations`, `recommendation_events`, `recommendation_model_versions`, `recommendation_shadow_scores`, `recommendation_training_datasets`, `recommendation_training_dataset_items`, `recommendation_training_jobs`, `ai_chat_sessions`, `ai_chat_messages`, `part_vectors`, `as_ticket_labels` 협업 |
-| API endpoints | `POST /api/ai/build-chat`, `POST /api/ai/build-chat/session/reset`, `GET /api/public/home`, `GET /api/home`, `GET /api/recommendations/home-builds`, `GET /api/recommendations/home-parts`, `POST /api/recommendation-events`, `POST /api/recommendation-events/bulk/async`, `POST /api/admin/recommendation-feedback/as-tickets/{id}`, `POST /api/admin/recommendation-feedback/home-parts`, `GET /api/admin/recommendation-models`, `GET /api/admin/recommendation-models/summary`, `GET /api/admin/recommendation-shadow/summary`, `GET /api/admin/recommendation-drift`, `GET /api/ai/as-chat`, `POST /api/ai/as-chat`, `POST /api/ai/as-chat/stream`, `POST /api/ai/agent-sessions`, `POST /api/ai/agent-sessions/{id}/run`, `GET /api/ai/agent-sessions/{id}`, `GET /api/rag/search`, `GET /api/rag/evidence/{id}`, `POST /api/admin/rag-embeddings/backfill`, `GET /api/admin/agent-sessions`, `GET /api/admin/agent-sessions/{id}`, `GET /api/admin/tool-invocations`, `GET /api/admin/tool-invocations/{id}`, `GET /api/admin/rag-evidence`, `GET /api/admin/rag-evidence/{id}`, `POST /api/admin/part-vectors/recalculate` |
+| API endpoints | `POST /api/ai/build-chat`, `POST /api/ai/build-chat/session/reset`, `GET /api/ai/build-chat/session/context-progress`, `GET /api/public/home`, `GET /api/home`, `GET /api/recommendations/home-builds`, `GET /api/recommendations/home-parts`, `POST /api/recommendation-events`, `POST /api/recommendation-events/bulk/async`, `POST /api/admin/recommendation-feedback/as-tickets/{id}`, `POST /api/admin/recommendation-feedback/home-parts`, `GET /api/admin/recommendation-models`, `GET /api/admin/recommendation-models/summary`, `GET /api/admin/recommendation-shadow/summary`, `GET /api/admin/recommendation-drift`, `GET /api/ai/as-chat`, `POST /api/ai/as-chat`, `POST /api/ai/as-chat/stream`, `POST /api/ai/agent-sessions`, `POST /api/ai/agent-sessions/{id}/run`, `GET /api/ai/agent-sessions/{id}`, `GET /api/rag/search`, `GET /api/rag/evidence/{id}`, `POST /api/admin/rag-embeddings/backfill`, `GET /api/admin/agent-sessions`, `GET /api/admin/agent-sessions/{id}`, `GET /api/admin/tool-invocations`, `GET /api/admin/tool-invocations/{id}`, `GET /api/admin/rag-evidence`, `GET /api/admin/rag-evidence/{id}`, `POST /api/admin/part-vectors/recalculate` |
 | 협업자 | 추천 결과 UI는 1번, Tool 판정 로직은 2번, AS 원인 후보는 4번 |
 
 XGBoost reranker는 Build Chat에서 shadow scoring만 수행하고, 홈 하단 추천부품은 `GET /api/recommendations/home-parts`에서 보이는 랭킹으로 사용한다. 3번은 추천 이벤트 수집, 홈 추천부품 관리자 라벨, 모델 버전/점수 기록, 학습 dataset/job 운영 API, Python worker/scorer, Docker scorer 운영 설정을 담당한다. 관리자 라벨은 학습 이벤트만 남기며 `parts.status`나 사용자 노출 여부를 직접 바꾸지 않는다. Tool `FAIL` 후보를 되살리거나 기존 견적 추천 순서를 바꾸지 않는다. AS feedback은 4번의 `as_tickets`와 `agent_log_summaries`를 읽어 `as_ticket_labels`를 저장하고, 조건이 맞을 때만 관리자 확정 negative 이벤트를 남긴다. 티켓 상태와 후보 JSON은 수정하지 않는다.
@@ -139,7 +139,7 @@ XGBoost reranker는 Build Chat에서 shadow scoring만 수행하고, 홈 하단 
 |---|---|
 | 담당 화면 route | `/support/new`, `/support/:ticketId`, `/admin/as-tickets`, `/admin/as-tickets/:ticketId`, `/admin/support-chat-sessions` |
 | frontend files | `features/support/**` 중 AS 접수/티켓/사용자-관리자 상담방 전역 위젯, `features/admin/as-tickets/**` |
-| backend packages | `agent`, `log`, `ticket` |
+| backend packages | `support` |
 | DB tables | `agent_log_uploads`, `agent_log_bundles`, `agent_upload_jobs`, `agent_log_summaries`, `as_tickets`, `as_ticket_labels`, `remote_support_sessions`, `visit_support_reservations`, `support_chat_rooms`, `support_chat_messages` |
 | API endpoints | `POST /api/agent/devices/register`, `POST /api/agent/consents`, `POST /api/agent/heartbeat`, `POST /api/agent/log-uploads`, `POST /api/users/me/agent-diagnosis-requests`, `WS /ws/pc-agent/diagnosis`, `POST /api/agent-logs/upload`, `GET /api/agent-logs/{id}`, `POST /api/as-tickets`, `GET /api/as-tickets/{id}`, `GET /api/as-tickets/{id}/remote-support`, `PUT /api/as-tickets/{id}/remote-support/access-code`, `GET /api/support/chat-sessions/current`, `GET /api/support/chat-sessions/{id}`, `POST /api/support/chat-sessions/{id}/messages`, `PUT /api/support/chat-sessions/{id}/visit-reservation`, `GET /api/admin/support/chat-sessions`, `GET /api/admin/support/chat-sessions/{id}`, `POST /api/admin/support/chat-sessions/{id}/messages`, `PUT /api/admin/support/chat-sessions/{id}/visit-reservation`, `DELETE /api/admin/support/chat-sessions/{id}/visit-reservation`, `GET /api/admin/as-tickets`, `GET /api/admin/as-tickets/{id}`, `PATCH /api/admin/as-tickets/{id}`, `POST /api/admin/as-tickets/{id}/assign-to-me`, `POST /api/admin/as-tickets/{id}/request-more-info`, `POST /api/admin/as-tickets/{id}/approve-remote-support`, `GET /api/admin/as-tickets/{id}/remote-support`, `GET /api/admin/as-tickets/{id}/remote-support/access-code`, `POST /api/admin/as-tickets/{id}/remote-support/start`, `POST /api/admin/as-tickets/{id}/remote-support/complete`, `DELETE /api/admin/as-tickets/{id}`, `WS /ws/support-chat` |
 | 협업자 | Auth/guard는 5번, AS 원인 후보 Agent와 추천 학습 bridge는 3번. 상담방은 `support_chat_*` 전용 테이블로 3번 AS AI Chat(`as_chat_*`)과 완전히 분리 |

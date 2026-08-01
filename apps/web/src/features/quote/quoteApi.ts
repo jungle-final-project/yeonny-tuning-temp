@@ -104,6 +104,17 @@ export function resetBuildChatSession() {
   });
 }
 
+export type AiChatContextProgress = {
+  phase: 'IDLE' | 'CHECKING' | 'COMPRESSING' | 'READY';
+  usedTokens: number;
+  maxTokens: number;
+  remainingTokens: number;
+};
+
+export function getBuildChatContextProgress() {
+  return api<AiChatContextProgress>('/api/ai/build-chat/session/context-progress');
+}
+
 export type HomeRecommendedBuildsResponse = {
   items: AiRecommendedBuild[];
   generatedAt: string;

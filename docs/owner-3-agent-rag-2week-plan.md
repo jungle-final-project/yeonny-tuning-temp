@@ -17,7 +17,7 @@
 | 구분 | 담당 범위 |
 |---|---|
 | 관리자 화면 | `/admin/agent-sessions/:id`, `/admin/tool-invocations/:id`, `/admin/rag-evidence/:id` |
-| 백엔드 패키지 | `apps/api/src/main/java/com/buildgraph/prototype/agent`, `apps/api/src/main/java/com/buildgraph/prototype/rag` |
+| 백엔드 패키지 | `apps/api/src/main/java/com/buildgraph/prototype/ai`, `apps/api/src/main/java/com/buildgraph/prototype/ai/rag` |
 | DB 테이블 | `agent_sessions`, `tool_invocations`, `rag_evidence` |
 | API | `POST /api/ai/agent-sessions`, `POST /api/ai/agent-sessions/{id}/run`, `GET /api/ai/agent-sessions/{id}`, `GET /api/rag/search`, `GET /api/rag/evidence/{id}`, admin Agent/RAG/Tool 상세 API |
 | 협업 지점 | 1번 추천 API, 2번 Tool 계산 결과, 4번 AS 분석 트리거, 5번 AdminShell/Auth |
