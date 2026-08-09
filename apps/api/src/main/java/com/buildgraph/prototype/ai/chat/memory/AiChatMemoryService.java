@@ -6,6 +6,8 @@ import com.buildgraph.prototype.ai.chat.schema.AiChatSummaryOutputSchema;
 
 import java.util.*;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import com.buildgraph.prototype.ai.chat.AiChatClient;
@@ -20,24 +22,26 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class AiChatMemoryService {
 
+    private static final Logger log = LoggerFactory.getLogger(AiChatMemoryService.class);
+
     private final AiChatMessageQuery aiChatMessageQuery;
     private final AiChatSessionQuery aiChatSessionQuery;
     private final AiChatMemoryTokenizer aiChatMemoryTokenizer;
     private final AiChatMemoryProgressStore aiChatMemoryProgressStore;
     private final AiChatClient aiChatClient;
 
-    private static final int COMPRESSION_TOKEN_THRESHOLD = 1_500;
+    private static final int COMPRESSION_TOKEN_THRESHOLD = 1_000;
     private static final int RECENT_MESSAGE_WONT_COMPRESSED = 2;
 
     private static final String SUMMARY_SYSTEM_PROMPT = """
-        당신은 PC 견적 상담 대화의 맥락을 압축한다.
+            당신은 PC 견적 상담 대화의 맥락을 압축한다.
 
-        기존 요약과 새 대화를 하나의 최신 요약으로 합친다.
-        사용자의 현재 목표, 예산의 적용 대상, 부품 카테고리,
-        제조사, 용도, 선호, 변경 요청과 아직 해결되지 않은 질문을 보존한다.
-        이전 내용과 충돌하면 최근 대화를 우선한다.
-        불필요한 인사와 반복 표현은 제거한다.
-        """;
+            기존 요약과 새 대화를 하나의 최신 요약으로 합친다.
+            사용자의 현재 목표, 예산의 적용 대상, 부품 카테고리,
+            제조사, 용도, 선호, 변경 요청과 아직 해결되지 않은 질문을 보존한다.
+            이전 내용과 충돌하면 최근 대화를 우선한다.
+            불필요한 인사와 반복 표현은 제거한다.
+            """;
 
     /* 메시지를 저장하는 함수(토큰 수도 셈) */
     public void saveMessage(String sessionId, String role, String content) {
@@ -58,9 +62,7 @@ public class AiChatMemoryService {
     /* 메시지를 불러와서 총 token을 기준으로 초과했는지 유무를 판단 */
     private boolean shouldCompress(List<Map<String, Object>> messages) {
         int totalTokens = messages.stream()
-                .mapToInt(message ->
-                        ((Number) message.get("token_count")).intValue()
-                )
+                .mapToInt(message -> ((Number) message.get("token_count")).intValue())
                 .sum();
 
         return totalTokens > COMPRESSION_TOKEN_THRESHOLD;
@@ -68,24 +70,20 @@ public class AiChatMemoryService {
 
     /* 메시지 중 압축될 메시지만 선택해 반환 */
     private List<Map<String, Object>> selectMessagesToCompress(
-        List<Map<String, Object>> messages
-    ) {
-            int endIndex = Math.max(
-                    0,
-                    messages.size() - RECENT_MESSAGE_WONT_COMPRESSED
-            );
+            List<Map<String, Object>> messages) {
+        int endIndex = Math.max(
+                0,
+                messages.size() - RECENT_MESSAGE_WONT_COMPRESSED);
 
-            return new ArrayList<>(
-                    messages.subList(0, endIndex)
-            );
-        }
- 
+        return new ArrayList<>(
+                messages.subList(0, endIndex));
+    }
+
     /* 메시지 Context 압축 함수 */
     private String compressMessages(
-        String existingSummary,
-        List<Map<String, Object>> messagesToCompress,
-        AiProfileDefinition profile
-    ) {
+            String existingSummary,
+            List<Map<String, Object>> messagesToCompress,
+            AiProfileDefinition profile) {
         /* LLM에 들어갈 객체(기존 요약본, 압축될 메시지들) */
         Map<String, Object> input = new LinkedHashMap<>();
         input.put("existingSummary", existingSummary == null ? "" : existingSummary);
@@ -98,8 +96,7 @@ public class AiChatMemoryService {
                 AiChatSummaryOutputSchema.schema(),
                 profile.model(),
                 profile.reasoningEffort(),
-                800
-        );
+                800);
 
         Map<String, Object> response = parseJsonObject(result.text());
 
@@ -116,8 +113,7 @@ public class AiChatMemoryService {
     public void prepareContext(
             String sessionId,
             Map<String, Object> llmContext,
-            AiProfileDefinition profile
-    ) {
+            AiProfileDefinition profile) {
         /* 로직 흐름은 다음 아래와 같다:
            1. 이전 압축본과 압축 안된 대화록을 가져온다
            2. 대화록의 token 합이 충분하다면? => 압축 실행
@@ -129,33 +125,42 @@ public class AiChatMemoryService {
 
         /* 사용된 토큰 구하기 => redis 저장 */
         int usedTokens = aiChatMemoryTokenizer.countTokens(conversationSummary)
-                         + sumTokens(unsummarizedMessages);
-        
+                + sumTokens(unsummarizedMessages);
+
         aiChatMemoryProgressStore.saveProgress(
                 sessionId,
                 "CHECKING",
                 usedTokens,
-                COMPRESSION_TOKEN_THRESHOLD
-        );
-        
+                COMPRESSION_TOKEN_THRESHOLD);
+
         if (shouldCompress(unsummarizedMessages)) {
             List<Map<String, Object>> messagesToCompress = selectMessagesToCompress(unsummarizedMessages);
 
             if (!messagesToCompress.isEmpty()) {
+                // 압축 전 LLM에 주입될 대화 메모리의 전체 토큰 수
+                int beforeTokens = usedTokens;
+                // 압축 대상이 결정되기 전 요약되지 않은 메시지 수
+                int beforeMessageCount = unsummarizedMessages.size();
+
                 /* 압축 상태 redis 저장 */
                 aiChatMemoryProgressStore.saveProgress(
                         sessionId,
                         "COMPRESSING",
                         usedTokens,
-                        COMPRESSION_TOKEN_THRESHOLD
-                );
-
+                        COMPRESSION_TOKEN_THRESHOLD);
+                
+                /* 로크 출력 */
+                long compressionStartedAt = System.nanoTime();
+                
                 /* LLM 호출부 */
                 conversationSummary = compressMessages(
                         conversationSummary,
                         messagesToCompress,
-                        profile
-                );
+                        profile);
+                /* 로크 출력 */
+                long compressionElapsedMs = Math.max(
+                        0L,
+                        (System.nanoTime() - compressionStartedAt) / 1_000_000L);
 
                 int summaryTokenCount = aiChatMemoryTokenizer.countTokens(conversationSummary);
                 Map<String, Object> lastCompressedMessage = messagesToCompress.get(messagesToCompress.size() - 1);
@@ -165,28 +170,46 @@ public class AiChatMemoryService {
                         sessionId,
                         conversationSummary,
                         summaryTokenCount,
-                        summarizedUntilMessageId
-                );
+                        summarizedUntilMessageId);
 
                 unsummarizedMessages = new ArrayList<>(
                         unsummarizedMessages.subList(
                                 messagesToCompress.size(),
-                                unsummarizedMessages.size()
-                        )
-                );
+                                unsummarizedMessages.size()));
+
+                /* 로그 출력 코드 */
+                int afterTokens = summaryTokenCount + sumTokens(unsummarizedMessages);
+                int reducedTokens = beforeTokens - afterTokens;
+                double reductionRate = beforeTokens == 0
+                        ? 0.0
+                        : reducedTokens * 100.0 / beforeTokens;
+                int compressedMessageCount = messagesToCompress.size();
+                int retainedMessageCount = unsummarizedMessages.size();
+
+                log.info(
+                        "Context compressed: sessionId={}, beforeTokens={}, afterTokens={}, "
+                                + "reducedTokens={}, reductionRate={}%, beforeMessages={}, "
+                                + "compressedMessages={}, retainedMessages={}, elapsedMs={}",
+                        sessionId,
+                        beforeTokens,
+                        afterTokens,
+                        reducedTokens,
+                        String.format(Locale.ROOT, "%.1f", reductionRate),
+                        beforeMessageCount,
+                        compressedMessageCount,
+                        retainedMessageCount,
+                        compressionElapsedMs);
             }
         }
 
         /* 늘어난 사용 토큰 수 다시 산출 => redis에 저장 */
         int preparedTokens = aiChatMemoryTokenizer.countTokens(conversationSummary)
-                             + sumTokens(unsummarizedMessages);
+                + sumTokens(unsummarizedMessages);
         aiChatMemoryProgressStore.saveProgress(
                 sessionId,
                 "READY",
                 preparedTokens,
-                COMPRESSION_TOKEN_THRESHOLD
-        );
-
+                COMPRESSION_TOKEN_THRESHOLD);
 
         llmContext.put("conversationSummary", conversationSummary == null ? "" : conversationSummary);
         llmContext.put("unsummarizedMessages", unsummarizedMessages);
@@ -202,15 +225,13 @@ public class AiChatMemoryService {
                 sessionId,
                 "READY",
                 usedTokens,
-                COMPRESSION_TOKEN_THRESHOLD
-        );
+                COMPRESSION_TOKEN_THRESHOLD);
     }
+
     /* ======= 보조 함수들 ====== */
     private int sumTokens(List<Map<String, Object>> messages) {
         return messages.stream()
-                .mapToInt(message ->
-                        ((Number) message.get("token_count")).intValue()
-                )
+                .mapToInt(message -> ((Number) message.get("token_count")).intValue())
                 .sum();
     }
 }

@@ -9,6 +9,8 @@ import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 
+import com.buildgraph.prototype.recommendation.engine.matching.dto.PartMatchConstraint;
+
 import lombok.RequiredArgsConstructor;
 
 
@@ -16,9 +18,10 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class PartMatchService {
 
-    private final PartMatchQuery partMatchQuery;
-    private final PartMatchGreedyBuilder partMatchGreedyBuilder;
-    private final PartMatchUserVector partMatchUserPrefVector;
+    private final PartMatchQuery query;
+    private final PartMatchGreedyBuilder greedyBuilder;
+    private final PartMatchUserVector userPrefVector;
+    private final PartMatchConstraintResolver constraintResolver;
 
     /* Ai Agent로부터 호출되는 "풀 견적" 함수 */
     public List<Map<String, Object>> matchFullBuild(
@@ -27,10 +30,13 @@ public class PartMatchService {
             List<Map<String, Object>> preferences
     ) {
         /* 1. 품목별 사용자 벡터 생성
-           2. 전체 부품 벡터 조회(제약조건으로 필터링)
+           2. 제약조건 필터링 하기 - 1: json을 객체화
+                                - 2: 객체 기준 DB에서 실제 정보 가져오기(필터링 1차)
+                                - 3:
            3. 부품 벡터와 내적 계산 */
-        Map<String, Map<String, Double>> userVectors = partMatchUserPrefVector.buildUserVectors(preferences);
-        List<Map<String, Object>> partVectors = partMatchQuery.findAllPartVectors(constraints);
+        Map<String, Map<String, Double>> userVectors = userPrefVector.buildUserVectors(preferences);
+        List<PartMatchConstraint> normalizedConstraints = constraintResolver.normalize(constraints);
+        List<Map<String, Object>> partVectors = constraintResolver.primaryFilter(normalizedConstraints);
         List<Map<String, Object>> scoredParts = scoreAllParts(partVectors, userVectors);
 
         /* 임시 출력 코드 */
@@ -39,7 +45,7 @@ public class PartMatchService {
         );
 
         /* 조합 생성 및 검증 */
-        return partMatchGreedyBuilder.greedyBuildOrchestrator(
+        return greedyBuilder.greedyBuildOrchestrator(
                 scoredParts,
                 budget
         );
@@ -54,11 +60,11 @@ public class PartMatchService {
     ) {
         /* 순서는 풀 견적 생성과 유사하다:
            사용자 백터 생성 => 제약조건 기준 부품(백터) 조회 => 내적 연산 */
-        Map<String, Double> userVector = partMatchUserPrefVector.buildUserVector(
+        Map<String, Double> userVector = userPrefVector.buildUserVector(
                 category,
                 preferences
         );
-        List<Map<String, Object>> partVectors = partMatchQuery.findPartVectorsByCategory(
+        List<Map<String, Object>> partVectors = query.findPartVectorsByCategory(
                 category,
                 requiredConstraint
         );
@@ -92,11 +98,11 @@ public class PartMatchService {
             int budget
     ) {
         /* 사용자 백터와 부품(제약조건을 통과한) 백터를 구한다 */
-        Map<String, Double> userVector = partMatchUserPrefVector.buildUserVector(
+        Map<String, Double> userVector = userPrefVector.buildUserVector(
                                                     category,
                                                     preferences
                                             );
-        List<Map<String, Object>> partVectors = partMatchQuery.findPartVectorsByCategory(
+        List<Map<String, Object>> partVectors = query.findPartVectorsByCategory(
                                                             category,
                                                             requiredConstraint
                                                     );
@@ -117,7 +123,7 @@ public class PartMatchService {
             .toList();
 
         /* 이를 순차적으로 검증 수행 => 통과 발생 시: 즉시 반환 */
-        return partMatchGreedyBuilder.selectReplacement(
+        return greedyBuilder.selectReplacement(
                 category,
                 currentItems,
                 scoredParts,
