@@ -50,21 +50,10 @@ public class AiChatEngine {
             contextPatch 규칙:
             - 현재 메시지에서 새로 확인되거나 변경된 정보만 넣는다.
             - 전체 견적 예산은 budget에 넣는다.
-            - 특정 부품의 예산과 제조사는 constraints 배열에 품목별로 넣는다.
-            - 각 constraint에는 category, manufacturer, maxPrice를 넣는다.
-            - 용도는 usageTags, 선호는 preferences에 넣는다.
-            - 새 정보가 없으면 nullable 필드는 null, 배열은 빈 배열로 둔다.
-
-
-            행동모드 최소 전환 조건:
-            - FULL_BUILD_RECOMMEND: budget이 필요하다
-            - PART_RECOMMEND: selectedCategory와 같은 category의 constraints.maxPrice가 확인된 경우
-            - BUILD_MODIFY: 현재 견적의 부품을 바꾸겠다는 표현이 명시되고 selectedCategory가 확인된 경우
-
-            실행에 필요한 최소 조건이 부족하면 conversationMode=true로 부족한 정보만 질문한다.
-            최소 조건은 충분하지만 실행 요청이 명확하지 않으면 conversationMode=true로 유지하되,
-            현재 조건으로 바로 추천할지 또는 조건을 더 추가할지 질문한다.
-            현재 견적의 부품을 바꾸겠다는 표현이 명시되지 않았다면 BUILD_MODIFY로 분류하지 않는다.
+            - constraints는 scope, field, operator, value 형식의 배열로 넣는다.
+            - scope는 BUILD 또는 품목명이다.
+            - field는 price, totalPrice, manufacturer, performance 등을 사용한다.
+            - operator는 EQ, LTE, GTE, AROUND, BETWEEN, GREATER_THAN_CURRENT 중 하나다.
 
             preferences 규칙:
             - 성능 → PERFORMANCE
@@ -81,6 +70,17 @@ public class AiChatEngine {
             강조 정도는 importance의 HIGH, MEDIUM, LOW로 분류한다.
             직접 언급한 선호는 EXPLICIT, 용도에서 추론한 선호는 INFERRED로 설정한다.
             점수와 사용자 벡터는 계산하지 않고 조건과 선호만 구조화한다.
+
+
+            행동모드 최소 전환 조건:
+            - FULL_BUILD_RECOMMEND: budget이 필요하다
+            - PART_RECOMMEND: selectedCategory와 같은 category의 constraints.maxPrice가 확인된 경우
+            - BUILD_MODIFY: 현재 견적의 부품을 바꾸겠다는 표현이 명시되고 selectedCategory가 확인된 경우
+
+            실행에 필요한 최소 조건이 부족하면 conversationMode=true로 부족한 정보만 질문한다.
+            최소 조건은 충분하지만 실행 요청이 명확하지 않으면 conversationMode=true로 유지하되,
+            현재 조건으로 바로 추천할지 또는 조건을 더 추가할지 질문한다.
+            현재 견적의 부품을 바꾸겠다는 표현이 명시되지 않았다면 BUILD_MODIFY로 분류하지 않는다.
 
             replyMessage는 50~100자로 설명하는 방식으로 작성한다.
             """;

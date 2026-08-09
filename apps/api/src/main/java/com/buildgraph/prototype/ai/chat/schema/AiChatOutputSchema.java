@@ -73,18 +73,53 @@ public final class AiChatOutputSchema {
                         "type", "object",
                         "additionalProperties", false,
                         "properties", MockData.map(
-                                "category", categorySchema(),
-                                "manufacturer", MockData.map(
-                                        "type", List.of("string", "null")
+                                "scope", MockData.map(
+                                        "type", "string",
+                                        "enum", List.of(
+                                                "BUILD",
+                                                "CPU", "MOTHERBOARD", "RAM", "GPU",
+                                                "STORAGE", "PSU", "CASE", "COOLER"
+                                        )
                                 ),
-                                "maxPrice", MockData.map(
-                                        "type", List.of("integer", "null")
+                                "field", MockData.map(
+                                        "type", "string",
+                                        "enum", List.of(
+                                                "price",
+                                                "totalPrice",
+                                                "manufacturer",
+                                                "performance",
+                                                "capacity",
+                                                "power",
+                                                "size"
+                                        )
+                                ),
+                                "operator", MockData.map(
+                                        "type", "string",
+                                        "enum", List.of(
+                                                "EQ",
+                                                "LTE",
+                                                "GTE",
+                                                "AROUND",
+                                                "BETWEEN",
+                                                "GREATER_THAN_CURRENT"
+                                        )
+                                ),
+                                "value", MockData.map(
+                                        "type", List.of(
+                                                "string",
+                                                "integer",
+                                                "number",
+                                                "array",
+                                                "boolean",
+                                                "null"
+                                        )
                                 )
                         ),
                         "required", List.of(
-                                "category",
-                                "manufacturer",
-                                "maxPrice"
+                                "scope",
+                                "field",
+                                "operator",
+                                "value"
                         )
                 )
         );
